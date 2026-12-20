@@ -33,6 +33,7 @@
   "build": {
     "appId": "com.trpg.mapstudio",
     "productName": "TRPG动态探索地图",
+    "publish": null,
     "directories": {
       "output": "release",
       "buildResources": "build"
