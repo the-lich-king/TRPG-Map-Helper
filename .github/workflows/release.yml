@@ -66,6 +66,7 @@ jobs:
     name: Attach Installers to GitHub Release
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Download all platform installers
         uses: actions/download-artifact@v4
@@ -76,11 +77,15 @@ jobs:
       - name: List release files
         run: ls -lh artifacts/
 
-      - name: Publish to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          files: |
-            artifacts/*.exe
-            artifacts/*.dmg
-            artifacts/*.AppImage
+      - name: Publish to GitHub Release via gh CLI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, uploading assets with --clobber..."
+            gh release upload "$TAG" artifacts/* --clobber --repo "${{ github.repository }}"
+          else
+            echo "Creating new release $TAG..."
+            gh release create "$TAG" artifacts/* --title "$TAG" --generate-notes --repo "${{ github.repository }}"
+          fi
