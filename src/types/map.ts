@@ -21,6 +21,16 @@ export interface MapMarker {
 
 export type LegendFontSize = 'small' | 'medium' | 'large';
 
+export type LegendPosition =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'middle-left'
+  | 'middle-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
+
 export type MapColorTheme = 'parchment' | 'crimson' | 'slate' | 'midnight';
 
 export type UiTheme = 'textured' | 'clear' | 'night';
@@ -30,6 +40,7 @@ export interface MapViewOptions {
   legendFontSize: LegendFontSize;
   /** Legend background opacity percentage (25..100), default 90 */
   legendOpacity: number;
+  legendPosition: LegendPosition;
   colorTheme: MapColorTheme;
   sequentialNumbers: boolean;
   showHiddenInEditor: boolean;
@@ -63,6 +74,7 @@ export const DEFAULT_VIEW_OPTIONS: MapViewOptions = {
   showLegend: true,
   legendFontSize: 'small',
   legendOpacity: 90,
+  legendPosition: 'top-left',
   colorTheme: 'parchment',
   sequentialNumbers: false,
   showHiddenInEditor: true,

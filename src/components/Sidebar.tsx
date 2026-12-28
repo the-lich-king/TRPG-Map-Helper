@@ -16,11 +16,37 @@ import {
   DEFAULT_ATLAS_ID,
   DEFAULT_ATLAS_NAME,
   type LegendFontSize,
+  type LegendPosition,
   type MapAtlas,
   type MapMarker,
   type MapRecord,
   type MapViewOptions,
 } from '../types/map';
+
+const LEGEND_POSITION_CELLS: Array<
+  { id: LegendPosition; symbol: string; label: string } | null
+> = [
+  { id: 'top-left', symbol: '↖', label: '左上' },
+  { id: 'top-center', symbol: '↑', label: '正上' },
+  { id: 'top-right', symbol: '↗', label: '右上' },
+  { id: 'middle-left', symbol: '←', label: '正左' },
+  null,
+  { id: 'middle-right', symbol: '→', label: '正右' },
+  { id: 'bottom-left', symbol: '↙', label: '左下' },
+  { id: 'bottom-center', symbol: '↓', label: '正下' },
+  { id: 'bottom-right', symbol: '↘', label: '右下' },
+];
+
+const LEGEND_POSITION_LABELS: Record<LegendPosition, string> = {
+  'top-left': '左上',
+  'top-center': '正上',
+  'top-right': '右上',
+  'middle-left': '正左',
+  'middle-right': '正右',
+  'bottom-left': '左下',
+  'bottom-center': '正下',
+  'bottom-right': '右下',
+};
 
 interface SidebarProps {
   atlases: MapAtlas[];
@@ -549,7 +575,7 @@ export function Sidebar({
       {options && (
         <div className="sidebar-options">
           <label className="option-row">
-            <span>显示左上角图例框</span>
+            <span>显示图例框</span>
             <input
               type="checkbox"
               checked={options.showLegend}
@@ -558,6 +584,42 @@ export function Sidebar({
               }
             />
           </label>
+          <div
+            className={`option-row option-row-static ${
+              !options.showLegend ? 'disabled' : ''
+            }`}
+          >
+            <span>
+              图例位置
+              <span className="option-sub-label">
+                （{LEGEND_POSITION_LABELS[options.legendPosition ?? 'top-left']}）
+              </span>
+            </span>
+            <div className="pos-pad" role="group" aria-label="图例位置">
+              {LEGEND_POSITION_CELLS.map((cell, idx) =>
+                cell === null ? (
+                  <span key={`center-${idx}`} className="pos-center-dot" />
+                ) : (
+                  <button
+                    key={cell.id}
+                    type="button"
+                    disabled={!options.showLegend}
+                    className={`pos-btn ${
+                      (options.legendPosition ?? 'top-left') === cell.id
+                        ? 'active'
+                        : ''
+                    }`}
+                    title={`置于地图${cell.label}`}
+                    onClick={() =>
+                      onUpdateOptions({ legendPosition: cell.id })
+                    }
+                  >
+                    {cell.symbol}
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
           <div
             className={`option-row option-row-static ${
               !options.showLegend ? 'disabled' : ''

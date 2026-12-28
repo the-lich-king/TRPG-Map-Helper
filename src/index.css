@@ -916,6 +916,60 @@ body {
   opacity: 0.45;
 }
 
+.option-sub-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.pos-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  grid-template-rows: repeat(3, 21px);
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+}
+
+.pos-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1;
+  border-radius: 4px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.12s;
+}
+
+.pos-btn:hover:not(:disabled):not(.active) {
+  background: var(--bg-subtle-hover);
+  color: var(--text-main);
+}
+
+.pos-btn.active {
+  background: var(--seg-active-bg);
+  color: var(--seg-active-fg);
+  font-weight: 700;
+}
+
+.pos-btn:disabled {
+  cursor: not-allowed;
+}
+
+.pos-center-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-light);
+  align-self: center;
+  justify-self: center;
+}
+
 .seg-group {
   display: inline-flex;
   background: var(--bg-input);

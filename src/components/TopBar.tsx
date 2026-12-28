@@ -54,7 +54,7 @@ export function TopBar({
             <Compass size={17} strokeWidth={2.2} />
           </div>
           <span className="brand-title">TRPG 动态探索地图</span>
-          <span className="brand-ver">v1.0</span>
+          <span className="brand-ver">v1.1</span>
         </div>
 
         <div className="divider-v" />

@@ -1,5 +1,6 @@
 import type {
   LegendFontSize,
+  LegendPosition,
   MapColorTheme,
   MapMarker,
   MapViewOptions,
@@ -260,7 +261,7 @@ export function renderMapToCanvas(
     ctx.restore();
   }
 
-  // 4. Optional auto-sized legend box (top-left)
+  // 4. Optional auto-sized legend box (8 compass positions)
   if (options.showLegend && visibleMarkers.length > 0) {
     drawLegendBox(
       ctx,
@@ -269,6 +270,7 @@ export function renderMapToCanvas(
       u,
       options.legendFontSize ?? 'small',
       options.legendOpacity ?? 90,
+      options.legendPosition ?? 'top-left',
       theme,
       targetW,
       targetH,
@@ -285,6 +287,7 @@ function drawLegendBox(
   u: number,
   legendFontSize: LegendFontSize,
   legendOpacity: number,
+  legendPosition: LegendPosition,
   theme: ThemePalette,
   targetW: number,
   targetH: number,
@@ -352,8 +355,29 @@ function drawLegendBox(
   }
 
   const { lu, fontSize, titleSize, lineH, padX, padTop, colGap, maxW1, headerH, boxW, boxH } = m;
-  const bx = Math.round(Math.min(64 * u, Math.max(16 * u, (targetW - boxW) / 2)));
-  const by = Math.round(Math.min(64 * u, Math.max(16 * u, targetH - boxH - 16 * u)));
+  const edgePad = 64 * u;
+  const minPad = 16 * u;
+
+  let rawX = edgePad;
+  if (legendPosition.endsWith('-center')) {
+    rawX = (targetW - boxW) / 2;
+  } else if (legendPosition.endsWith('-right')) {
+    rawX = targetW - boxW - edgePad;
+  }
+
+  let rawY = edgePad;
+  if (legendPosition.startsWith('middle-')) {
+    rawY = (targetH - boxH) / 2;
+  } else if (legendPosition.startsWith('bottom-')) {
+    rawY = targetH - boxH - edgePad;
+  }
+
+  const bx = Math.round(
+    Math.max(minPad, Math.min(targetW - boxW - minPad, rawX)),
+  );
+  const by = Math.round(
+    Math.max(minPad, Math.min(targetH - boxH - minPad, rawY)),
+  );
 
   const bgAlpha = Math.max(0.2, Math.min(1, legendOpacity / 100));
 
