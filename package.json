@@ -1,7 +1,7 @@
 {
   "name": "trpg-map-studio",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Universal progressive-reveal map editor for TRPG campaigns",
   "author": "TRPG Map Studio",
   "type": "module",

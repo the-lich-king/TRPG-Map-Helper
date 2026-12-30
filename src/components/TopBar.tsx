@@ -6,6 +6,7 @@ import {
   ImagePlus,
   MapPinPlus,
   Save,
+  SlidersHorizontal,
 } from 'lucide-react';
 import type { UiTheme } from '../types/map';
 
@@ -21,6 +22,8 @@ interface TopBarProps {
   uiTheme: UiTheme;
   isAddingMarker: boolean;
   isPickingImage: boolean;
+  isStylePanelOpen: boolean;
+  onToggleStylePanel: () => void;
   onChangeUiTheme: (theme: UiTheme) => void;
   onCreateNewMap: () => void;
   onReplaceBaseImage: () => void;
@@ -36,6 +39,8 @@ export function TopBar({
   uiTheme,
   isAddingMarker,
   isPickingImage,
+  isStylePanelOpen,
+  onToggleStylePanel,
   onChangeUiTheme,
   onCreateNewMap,
   onReplaceBaseImage,
@@ -54,7 +59,7 @@ export function TopBar({
             <Compass size={17} strokeWidth={2.2} />
           </div>
           <span className="brand-title">TRPG 动态探索地图</span>
-          <span className="brand-ver">v1.1</span>
+          <span className="brand-ver">v1.1.1</span>
         </div>
 
         <div className="divider-v" />
@@ -137,6 +142,16 @@ export function TopBar({
         </button>
 
         <div className="divider-v" />
+
+        <button
+          type="button"
+          className={`btn ${isStylePanelOpen ? 'btn-accent-active' : ''}`}
+          onClick={onToggleStylePanel}
+          title={isStylePanelOpen ? '收起右侧样式设置栏' : '展开右侧样式设置栏'}
+        >
+          <SlidersHorizontal size={15} />
+          样式设置
+        </button>
 
         <button
           type="button"

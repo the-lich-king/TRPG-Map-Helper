@@ -11,42 +11,14 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { buildDisplayNumberMap, MAP_COLOR_THEME_LIST } from '../engine/renderer';
+import { buildDisplayNumberMap } from '../engine/renderer';
 import {
   DEFAULT_ATLAS_ID,
   DEFAULT_ATLAS_NAME,
-  type LegendFontSize,
-  type LegendPosition,
   type MapAtlas,
   type MapMarker,
   type MapRecord,
-  type MapViewOptions,
 } from '../types/map';
-
-const LEGEND_POSITION_CELLS: Array<
-  { id: LegendPosition; symbol: string; label: string } | null
-> = [
-  { id: 'top-left', symbol: '↖', label: '左上' },
-  { id: 'top-center', symbol: '↑', label: '正上' },
-  { id: 'top-right', symbol: '↗', label: '右上' },
-  { id: 'middle-left', symbol: '←', label: '正左' },
-  null,
-  { id: 'middle-right', symbol: '→', label: '正右' },
-  { id: 'bottom-left', symbol: '↙', label: '左下' },
-  { id: 'bottom-center', symbol: '↓', label: '正下' },
-  { id: 'bottom-right', symbol: '↘', label: '右下' },
-];
-
-const LEGEND_POSITION_LABELS: Record<LegendPosition, string> = {
-  'top-left': '左上',
-  'top-center': '正上',
-  'top-right': '右上',
-  'middle-left': '正左',
-  'middle-right': '正右',
-  'bottom-left': '左下',
-  'bottom-center': '正下',
-  'bottom-right': '右下',
-};
 
 interface SidebarProps {
   atlases: MapAtlas[];
@@ -68,7 +40,6 @@ interface SidebarProps {
   onRenameMarker: (id: string, name: string) => void;
   onDeleteMarker: (id: string) => void;
   onFocusMarker: (marker: MapMarker) => void;
-  onUpdateOptions: (patch: Partial<MapViewOptions>) => void;
   onClearFocusInput: () => void;
 }
 
@@ -92,16 +63,15 @@ export function Sidebar({
   onRenameMarker,
   onDeleteMarker,
   onFocusMarker,
-  onUpdateOptions,
   onClearFocusInput,
 }: SidebarProps) {
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  // Collapsible "我的地图" panel + per-atlas collapse state
   const [mapsCollapsed, setMapsCollapsed] = useState(false);
-  const [collapsedAtlases, setCollapsedAtlases] = useState<Record<string, boolean>>({});
+  const [collapsedAtlases, setCollapsedAtlases] = useState<
+    Record<string, boolean>
+  >({});
 
-  // Inline create atlas / rename atlas / move map UI states
   const [isCreatingAtlas, setIsCreatingAtlas] = useState(false);
   const [newAtlasName, setNewAtlasName] = useState('');
   const [editingAtlasId, setEditingAtlasId] = useState<string | null>(null);
@@ -118,7 +88,6 @@ export function Sidebar({
     }
   }, [focusInputId, onClearFocusInput]);
 
-  // Build ordered list of all atlas groups: custom atlases first, built-in 默认地图册 last
   const allAtlases: Array<MapAtlas & { isDefault: boolean }> = [
     ...atlases.map((a) => ({ ...a, isDefault: false })),
     { id: DEFAULT_ATLAS_ID, name: DEFAULT_ATLAS_NAME, isDefault: true },
@@ -162,7 +131,10 @@ export function Sidebar({
     e.dataTransfer.effectAllowed = 'move';
   };
 
-  const handleAtlasDrop = (e: DragEvent<HTMLDivElement>, targetAtlasId: string) => {
+  const handleAtlasDrop = (
+    e: DragEvent<HTMLDivElement>,
+    targetAtlasId: string,
+  ) => {
     e.preventDefault();
     setDragOverAtlasId(null);
     const mapId = e.dataTransfer.getData('text/plain');
@@ -189,7 +161,11 @@ export function Sidebar({
           title={mapsCollapsed ? '点击展开我的地图' : '点击折叠我的地图'}
         >
           <div className="sidebar-title">
-            {mapsCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+            {mapsCollapsed ? (
+              <ChevronRight size={14} />
+            ) : (
+              <ChevronDown size={14} />
+            )}
             <MapIcon size={14} />
             <span>我的地图</span>
             <span className="count-badge">{maps.length}</span>
@@ -280,7 +256,8 @@ export function Sidebar({
                   className={`atlas-group ${isDragOver ? 'drag-over' : ''}`}
                   onDragOver={(e) => {
                     e.preventDefault();
-                    if (dragOverAtlasId !== atlas.id) setDragOverAtlasId(atlas.id);
+                    if (dragOverAtlasId !== atlas.id)
+                      setDragOverAtlasId(atlas.id);
                   }}
                   onDragLeave={(e) => {
                     if (!e.currentTarget.contains(e.relatedTarget as Node)) {
@@ -318,7 +295,9 @@ export function Sidebar({
                       />
                     ) : (
                       <span
-                        className={`atlas-name ${atlas.isDefault ? 'is-default' : ''}`}
+                        className={`atlas-name ${
+                          atlas.isDefault ? 'is-default' : ''
+                        }`}
                         title={atlas.name}
                       >
                         {atlas.name}
@@ -386,9 +365,9 @@ export function Sidebar({
                               <div
                                 draggable
                                 onDragStart={(e) => handleMapDragStart(e, m.id)}
-                                className={`map-item ${isActive ? 'active' : ''} ${
-                                  isMissing ? 'missing' : ''
-                                }`}
+                                className={`map-item ${
+                                  isActive ? 'active' : ''
+                                } ${isMissing ? 'missing' : ''}`}
                                 onClick={() => onSelectMap(m)}
                                 title={
                                   isMissing
@@ -486,7 +465,7 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Active map marker list */}
+      {/* Active map marker list — now enjoys full remaining sidebar height */}
       <div className="sidebar-header">
         <div className="sidebar-title">
           <span>地点列表</span>
@@ -538,7 +517,9 @@ export function Sidebar({
                   checked={m.visible}
                   onChange={() => onToggleVisible(m.id)}
                   title={
-                    m.visible ? '当前对玩家显示，点击隐藏' : '当前隐藏，点击向玩家开放'
+                    m.visible
+                      ? '当前对玩家显示，点击隐藏'
+                      : '当前隐藏，点击向玩家开放'
                   }
                 />
                 <div
@@ -571,153 +552,6 @@ export function Sidebar({
           })
         )}
       </div>
-
-      {options && (
-        <div className="sidebar-options">
-          <label className="option-row">
-            <span>显示图例框</span>
-            <input
-              type="checkbox"
-              checked={options.showLegend}
-              onChange={(e) =>
-                onUpdateOptions({ showLegend: e.target.checked })
-              }
-            />
-          </label>
-          <div
-            className={`option-row option-row-static ${
-              !options.showLegend ? 'disabled' : ''
-            }`}
-          >
-            <span>
-              图例位置
-              <span className="option-sub-label">
-                （{LEGEND_POSITION_LABELS[options.legendPosition ?? 'top-left']}）
-              </span>
-            </span>
-            <div className="pos-pad" role="group" aria-label="图例位置">
-              {LEGEND_POSITION_CELLS.map((cell, idx) =>
-                cell === null ? (
-                  <span key={`center-${idx}`} className="pos-center-dot" />
-                ) : (
-                  <button
-                    key={cell.id}
-                    type="button"
-                    disabled={!options.showLegend}
-                    className={`pos-btn ${
-                      (options.legendPosition ?? 'top-left') === cell.id
-                        ? 'active'
-                        : ''
-                    }`}
-                    title={`置于地图${cell.label}`}
-                    onClick={() =>
-                      onUpdateOptions({ legendPosition: cell.id })
-                    }
-                  >
-                    {cell.symbol}
-                  </button>
-                ),
-              )}
-            </div>
-          </div>
-          <div
-            className={`option-row option-row-static ${
-              !options.showLegend ? 'disabled' : ''
-            }`}
-          >
-            <span>图例字号</span>
-            <div className="seg-group" role="group" aria-label="图例字号">
-              {(
-                [
-                  ['small', '小'],
-                  ['medium', '中'],
-                  ['large', '大'],
-                ] as Array<[LegendFontSize, string]>
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  disabled={!options.showLegend}
-                  className={`seg-btn ${
-                    (options.legendFontSize ?? 'small') === val ? 'active' : ''
-                  }`}
-                  onClick={() => onUpdateOptions({ legendFontSize: val })}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div
-            className={`option-row option-row-static ${
-              !options.showLegend ? 'disabled' : ''
-            }`}
-          >
-            <span>图例不透明度</span>
-            <div className="opacity-control">
-              <input
-                type="range"
-                className="opacity-slider"
-                min={25}
-                max={100}
-                step={5}
-                disabled={!options.showLegend}
-                value={options.legendOpacity ?? 90}
-                onChange={(e) =>
-                  onUpdateOptions({ legendOpacity: Number(e.target.value) })
-                }
-              />
-              <span className="opacity-val">{options.legendOpacity ?? 90}%</span>
-            </div>
-          </div>
-          <div className="option-row option-row-static">
-            <span>配色风格</span>
-            <div className="theme-grid" role="group" aria-label="配色风格">
-              {MAP_COLOR_THEME_LIST.map((t) => {
-                const isActive = (options.colorTheme ?? 'parchment') === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className={`theme-chip ${isActive ? 'active' : ''}`}
-                    title={t.label}
-                    onClick={() => onUpdateOptions({ colorTheme: t.id })}
-                  >
-                    <span
-                      className="theme-dot"
-                      style={{
-                        background: t.swatchPrimary,
-                        borderColor: t.swatchSecondary,
-                      }}
-                    />
-                    <span>{t.shortLabel}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <label className="option-row">
-            <span>连续顺排编号（隐藏空号）</span>
-            <input
-              type="checkbox"
-              checked={options.sequentialNumbers}
-              onChange={(e) =>
-                onUpdateOptions({ sequentialNumbers: e.target.checked })
-              }
-            />
-          </label>
-          <label className="option-row">
-            <span>编辑区显示未公开暗点</span>
-            <input
-              type="checkbox"
-              checked={options.showHiddenInEditor}
-              onChange={(e) =>
-                onUpdateOptions({ showHiddenInEditor: e.target.checked })
-              }
-            />
-          </label>
-        </div>
-      )}
 
       {configPath && (
         <div className="cache-path-bar" title={`本地存档位置：${configPath}`}>

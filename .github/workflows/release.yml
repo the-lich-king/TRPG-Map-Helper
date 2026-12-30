@@ -24,7 +24,7 @@ jobs:
         include:
           - os: windows-latest
             eb_flag: --win
-          - os: macos-latest
+          - os: macos-15-intel
             eb_flag: --mac
           - os: ubuntu-latest
             eb_flag: --linux

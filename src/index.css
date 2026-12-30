@@ -337,6 +337,12 @@ body {
   color: var(--danger-fg);
 }
 
+.btn-accent-active {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
 .btn-ghost {
   background: transparent;
   border-color: transparent;
@@ -880,6 +886,76 @@ body {
 .icon-btn-del:hover {
   color: var(--danger-fg);
   background: var(--danger-bg);
+}
+
+/* Right collapsible style panel */
+.style-panel {
+  width: 288px;
+  min-width: 268px;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+.style-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.style-panel-body::-webkit-scrollbar {
+  width: 6px;
+}
+.style-panel-body::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 3px;
+}
+
+.style-card {
+  background: var(--bg-panel-sub);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.style-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-strong);
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+}
+
+.style-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.style-field-label {
+  font-size: 12.5px;
+  color: var(--text-body);
+}
+
+.theme-grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.theme-chip-wide {
+  justify-content: flex-start;
+  padding: 5px 9px;
+  font-size: 12px;
 }
 
 /* Sidebar bottom basic options */

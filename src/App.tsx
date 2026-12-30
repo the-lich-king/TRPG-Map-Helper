@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapCanvas, type MapCanvasHandle } from './components/MapCanvas';
 import { MissingImageModal } from './components/MissingImageModal';
 import { Sidebar } from './components/Sidebar';
+import { StylePanel } from './components/StylePanel';
 import { TopBar } from './components/TopBar';
 import { renderMapToCanvas } from './engine/renderer';
 import { downloadBlob, getStorageAdapter } from './services/storageAdapter';
@@ -19,6 +20,18 @@ import {
 
 const adapter = getStorageAdapter();
 const UI_THEME_STORAGE_KEY = 'trpg_map_studio_ui_theme';
+const STYLE_PANEL_STORAGE_KEY = 'trpg_map_studio_style_panel_open';
+
+function loadStylePanelOpen(): boolean {
+  try {
+    const v = localStorage.getItem(STYLE_PANEL_STORAGE_KEY);
+    if (v === '0') return false;
+    if (v === '1') return true;
+  } catch {
+    // ignore
+  }
+  return true;
+}
 
 function loadSavedUiTheme(): UiTheme {
   try {
@@ -75,6 +88,7 @@ export default function App() {
   const [loadedFromDisk, setLoadedFromDisk] = useState(false);
   const [configPath, setConfigPath] = useState('');
   const [uiTheme, setUiTheme] = useState<UiTheme>(loadSavedUiTheme);
+  const [isStylePanelOpen, setIsStylePanelOpen] = useState<boolean>(loadStylePanelOpen);
   const [baseImage, setBaseImage] = useState<HTMLImageElement | null>(null);
   const [isAddingMarker, setIsAddingMarker] = useState(false);
   const [isPickingImage, setIsPickingImage] = useState(false);
@@ -117,6 +131,15 @@ export default function App() {
       // ignore
     }
   }, [uiTheme]);
+
+  // Persist right style panel open/closed state
+  useEffect(() => {
+    try {
+      localStorage.setItem(STYLE_PANEL_STORAGE_KEY, isStylePanelOpen ? '1' : '0');
+    } catch {
+      // ignore
+    }
+  }, [isStylePanelOpen]);
 
   // 1. Load ALL atlases & maps from fixed local OS config cache on startup
   useEffect(() => {
@@ -724,6 +747,8 @@ export default function App() {
         uiTheme={uiTheme}
         isAddingMarker={isAddingMarker}
         isPickingImage={isPickingImage}
+        isStylePanelOpen={isStylePanelOpen}
+        onToggleStylePanel={() => setIsStylePanelOpen((v) => !v)}
         onChangeUiTheme={setUiTheme}
         onCreateNewMap={() => handleCreateNewMap()}
         onReplaceBaseImage={handleReplaceBaseImage}
@@ -754,7 +779,6 @@ export default function App() {
           onRenameMarker={handleRenameMarker}
           onDeleteMarker={handleDeleteMarker}
           onFocusMarker={handleFocusMarker}
-          onUpdateOptions={handleUpdateOptions}
           onClearFocusInput={() => setFocusInputId(null)}
         />
 
@@ -771,6 +795,14 @@ export default function App() {
           onMoveMarker={handleMoveMarker}
           onSelectMarker={setSelectedMarkerId}
         />
+
+        {isStylePanelOpen && (
+          <StylePanel
+            options={activeMap?.options ?? null}
+            onUpdateOptions={handleUpdateOptions}
+            onClose={() => setIsStylePanelOpen(false)}
+          />
+        )}
       </main>
 
       {currentMissingMap && (
